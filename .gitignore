@@ -1,0 +1,17 @@
+.lab_state
+*.pem
+*.key
+*.p12
+*.pfx
+*.csv
+*.parquet
+*.log
+*.txt
+*.png
+!docs/images/reviewed/athena-evidence-*.png
+.env
+.env.*
+__pycache__/
+.DS_Store
+Thumbs.db
+.vscode/
