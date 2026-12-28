@@ -11,7 +11,7 @@ destination. The clearest result was **100 distinct destination ports across
 | [Athena table](images/reviewed/athena-evidence-table-status.png) | The table list marks `vpc_flow_logs` as partitioned. |
 | [Query execution](images/reviewed/athena-evidence-query-status.png) | The date-filtered query completed and scanned 7.52 KB. This measures data read by Athena, not traffic volume. |
 | [Exploratory SQL](images/reviewed/athena-evidence-port-scan-sql.png) | I filtered for rejected traffic and grouped records by source and destination. Counting distinct ports separates repeated traffic to one port from traffic spread across many ports. |
-| [Grouped results](images/reviewed/athena-evidence-scan-counts.png) | Read the two columns together. The row with 100 ports stands out against rows with as few as four. |
+| [Grouped results](images/reviewed/athena-evidence-scan-counts.png) | The first pair reached 100 ports. Some other pairs reached just four. |
 
 ## How the threshold changes the result
 
@@ -25,8 +25,9 @@ The screenshot calls the second column `total_attempts`. I renamed it
 record can aggregate multiple packets. The saved query also returns the
 earliest start and latest end in Unix seconds for each qualifying pair.
 
-## What I would check next
+## What the daily count leaves out
 
-The query groups a full day of traffic. I would narrow the time window to see
-whether the contacts arrived in a burst or accumulated throughout the day,
-then check the source's role before deciding how to respond.
+The 100 ports show how widely the source contacted one destination. The first
+and last timestamps bound the interval, but the daily total hides any bursts
+between them. Seeing 100 ports in this row does not mean all 100 were contacted
+at once.
