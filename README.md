@@ -57,9 +57,9 @@ host authentication logs to confirm a successful SSH login.
 
 ## Try the queries locally
 
-Run `python 03_replay.py` with Python 3.9 or later. The script loads 28 synthetic
+Run `python 03_replay.py` (or `python3 03_replay.py`) with Python 3.9 or later. The script loads 28 synthetic
 records into an in-memory SQLite table and executes all six saved queries.
-It needs only the Python standard library.
+It needs only the Python standard library and validates SQLite-compatible query logic rather than Athena partition projection or Parquet types.
 
 The first query should return 16 rejected records across 16 ports. The fourth
 should show 11 accepted TCP port 22 records. The fifth shows 60-second gaps
@@ -75,9 +75,9 @@ The local replay checks the query logic on a separate sample.
    `BUCKET_NAME`, `ACCOUNT_ID` and `REGION`. Leave the partition variables
    such as `${aws-account-id}` intact. Adjust the projected year range to
    include your data.
-3. Run the table definition in Athena. For an existing table, compare its
-   schema and projection settings first. Run the sample SELECT separately
-   with a date that has files in S3.
+3. Run the single DDL statement in Athena. For an existing table, compare its
+   schema and projection settings first. Afterward, uncomment and run the sample
+   `SELECT` separately with a date that has files in S3.
 4. Set the partition filters in [05_detection_queries.sql](05_detection_queries.sql)
    and run one query at a time. Query 2 covers a month. The others cover
    one day.
