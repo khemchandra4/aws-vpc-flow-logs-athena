@@ -63,7 +63,7 @@ TBLPROPERTIES (
   'storage.location.template' = 's3://BUCKET_NAME/AWSLogs/aws-account-id=${aws-account-id}/aws-service=${aws-service}/aws-region=${aws-region}/year=${year}/month=${month}/day=${day}/hour=${hour}/'
 );
 
--- Run this separately for a partition with delivered files.
-SELECT * FROM vpc_flow_logs
-WHERE year = '2026' AND month = '08' AND day = '13'
-LIMIT 20;
+-- After creating the table, run this sample query separately in Athena for a partition with delivered files:
+-- SELECT * FROM vpc_flow_logs
+-- WHERE year = '2026' AND month = '08' AND day = '13'
+-- LIMIT 20;

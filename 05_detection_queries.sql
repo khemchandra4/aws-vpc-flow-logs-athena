@@ -76,6 +76,7 @@ ORDER BY flow_records DESC;
 -- 5. BEACONING CANDIDATES
 -- Compare intervals between accepted flows for each address pair and port.
 -- A regular pattern can also come from routine monitoring.
+-- Add flow_direction/aggregation filters and adjust LIMIT on busy VPCs.
 -- ============================================================
 SELECT
   srcaddr, dstaddr, dstport,
@@ -86,7 +87,8 @@ SELECT
 FROM vpc_flow_logs
 WHERE year = '2026' AND month = '08' AND day = '13'
   AND action = 'ACCEPT'
-ORDER BY srcaddr, dstaddr, dstport, start;
+ORDER BY srcaddr, dstaddr, dstport, start
+LIMIT 100;
 
 
 -- ============================================================
