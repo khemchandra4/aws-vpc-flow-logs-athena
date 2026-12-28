@@ -85,7 +85,7 @@ The local replay checks the query logic on a separate sample.
 ## Optional AWS lab setup
 
 The Bash scripts create billable resources in a dedicated lab account.
-Use AWS CLI v2 with permissions for EC2, VPC Flow Logs and S3. Run the
+Use Python 3 (`python3`) and AWS CLI v2 with permissions for EC2, VPC Flow Logs and S3. Run the
 scripts from the repository root in a private working directory.
 
 1. Set the region and network ranges in `00_config.sh`. Export `MY_IP`
@@ -101,6 +101,11 @@ scripts from the repository root in a private working directory.
 5. Run `bash 06_cleanup.sh` with the same account, region and state file to
    remove the lab network, instance, key pair and flow log. Review the S3
    bucket, query results and Athena table separately for retention and costs.
+   Cleanup uses the key ID saved during creation. Older state files without an
+   ID leave the remote key and PEM untouched. Cleanup removes the local PEM
+   only when its contents match the SHA-256 digest saved during setup.
+   If cleanup fails, check which
+   resources remain before retrying because earlier deletions may have succeeded.
 
 [AWS flow log delivery permissions](https://docs.aws.amazon.com/vpc/latest/userguide/flow-logs-s3-permissions.html)
 and [Athena Parquet table reference](https://docs.aws.amazon.com/athena/latest/ug/vpc-flow-logs-parquet.html)

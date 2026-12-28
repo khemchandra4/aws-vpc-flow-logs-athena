@@ -12,6 +12,14 @@ if [[ ! $MY_IP =~ ^([0-9]{1,3}\.){3}[0-9]{1,3}/32$ ]]; then
   echo "Expected a single IPv4 address with a /32 suffix." >&2
   exit 1
 fi
+IFS=. read -r -a octets <<< "${MY_IP%/32}"
+for octet in "${octets[@]}"; do
+  if (( 10#$octet > 255 )) || [[ $octet == 0?* ]]; then
+    echo "Use decimal IPv4 octets from 0 to 255 without leading zeros." >&2
+    exit 1
+  fi
+done
+python3 -c 'import sys; sys.exit(sys.version_info.major != 3)' || { echo "Python 3 is required." >&2; exit 1; }
 set -o noclobber
 printf 'LAB_ACCOUNT=%s\nLAB_REGION=%s\n' "$ACCOUNT_ID" "$REGION" > .lab_state
 
@@ -60,7 +68,21 @@ aws ec2 authorize-security-group-ingress --group-id "$SG_ID" --protocol tcp --po
 echo "Security group: $SG_ID"
 
 echo "=== Key pair ==="
-aws ec2 create-key-pair --key-name "$KEY_NAME" --query 'KeyMaterial' --output text > "${KEY_NAME}.pem"
+aws ec2 create-key-pair --key-name "$KEY_NAME" --output json | python3 -c '
+import hashlib, json, re, sys
+pair = json.load(sys.stdin)
+key_id = pair["KeyPairId"]
+if not re.fullmatch(r"key-[0-9a-f]+", key_id):
+    raise SystemExit("Unexpected key ID. Check EC2 before retrying.")
+with open(".lab_state", "a") as state:
+    print("LAB_KEY_ID=" + key_id, file=state)
+material = pair["KeyMaterial"].encode()
+with open(sys.argv[1] + ".pem", "xb") as pem:
+    pem.write(material)
+with open(".lab_state", "a") as state:
+    print("LAB_PEM_SHA256=" + hashlib.sha256(material).hexdigest(), file=state)
+    print("LAB_KEY_NAME=" + sys.argv[1], file=state)
+' "$KEY_NAME"
 chmod 400 "${KEY_NAME}.pem"
 echo "Key saved to ${KEY_NAME}.pem"
 
