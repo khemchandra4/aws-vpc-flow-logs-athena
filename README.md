@@ -102,7 +102,9 @@ scripts from the repository root in a private working directory.
    remove the lab network, instance, key pair and flow log. Review the S3
    bucket, query results and Athena table separately for retention and costs.
    Cleanup uses the key ID saved during creation. Older state files without an
-   ID leave the remote key and PEM untouched. If cleanup fails, check which
+   ID leave the remote key and PEM untouched. Cleanup removes the local PEM
+   only when its contents match the SHA-256 digest saved during setup.
+   If cleanup fails, check which
    resources remain before retrying because earlier deletions may have succeeded.
 
 [AWS flow log delivery permissions](https://docs.aws.amazon.com/vpc/latest/userguide/flow-logs-s3-permissions.html)

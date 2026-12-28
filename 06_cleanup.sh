@@ -1,7 +1,7 @@
 #!/bin/bash
 set -euo pipefail
 source ./00_config.sh
-unset LAB_KEY_ID LAB_KEY_NAME
+unset LAB_KEY_ID LAB_KEY_NAME LAB_PEM_SHA256
 source ./.lab_state
 if [[ $ACCOUNT_ID != "$LAB_ACCOUNT" || $REGION != "$LAB_REGION" ]]; then
   echo "The active account or region differs from the saved lab." >&2
@@ -35,7 +35,19 @@ if [[ -n ${LAB_KEY_ID:-} ]]; then
     echo "Key deletion failed. Saved state and local key retained." >&2
     exit 1
   fi
-  rm -f -- "${KEY_NAME}.pem"
+  python3 -c '
+import hashlib, pathlib, sys
+pem = pathlib.Path(sys.argv[1])
+if pem.is_symlink():
+    print("Local key path is a symlink. Leaving it untouched.", file=sys.stderr)
+elif pem.exists():
+    if pem.is_file() and hashlib.sha256(pem.read_bytes()).hexdigest() == sys.argv[2]:
+        if sys.platform == "win32":
+            pem.chmod(0o600)
+        pem.unlink()
+    else:
+        print("Local key does not match the saved digest. Leaving it untouched.", file=sys.stderr)
+' "${KEY_NAME}.pem" "${LAB_PEM_SHA256:-}"
 else
   echo "No saved key ID. Check EC2 and local keys separately." >&2
 fi
