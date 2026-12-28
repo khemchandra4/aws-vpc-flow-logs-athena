@@ -1,11 +1,11 @@
 # VPC Flow Logs and Athena Threat Hunting Lab
 
-I built this lab to practice investigating VPC Flow Logs with Athena. I used a
-small EC2 instance to generate network telemetry, stored the logs in S3, and
-queried the data with Athena to look for scanning, denied traffic, and unusual
-connection patterns.
+One source contacted **100 ports on a single destination**. I found 204
+rejected flow records for that pair in the VPC logs I sent to S3 from my
+EC2 lab. I used Athena to compare the number of records with the number
+of distinct ports.
 
-## What I Built
+## Where the records came from
 
 ```text
 EC2 instance in a VPC
@@ -52,19 +52,18 @@ The saved query uses more than 15. The [Athena results guide](docs/SCREENSHOT_GU
 walks through the table, query execution and SQL, including why I renamed
 `total_attempts` to `rejected_flow_records`.
 
-An `ACCEPT` record shows that the network allowed the traffic. I would need
-host authentication logs to confirm a successful SSH login.
+An `ACCEPT` record on port 22 shows that the network allowed the traffic.
+The SSH server logs record whether authentication succeeded.
 
 ## Try the queries locally
 
 Run `python 03_replay.py` (or `python3 03_replay.py`) with Python 3.9 or later. The script loads 28 synthetic
 records into an in-memory SQLite table and executes all six saved queries.
-It needs only the Python standard library and validates SQLite-compatible query logic rather than Athena partition projection or Parquet types.
+The replay uses the Python standard library. Athena partition projection and Parquet types are outside this SQLite test.
 
 The first query should return 16 rejected records across 16 ports. The fourth
 should show 11 accepted TCP port 22 records. The fifth shows 60-second gaps
-between those records. The screenshots above come from my Athena investigation.
-The local replay checks the query logic on a separate sample.
+between those records. The Athena screenshots use the original lab data, so the counts differ.
 
 ## Query existing flow logs in Athena
 
@@ -104,8 +103,7 @@ scripts from the repository root in a private working directory.
    Cleanup uses the key ID saved during creation. Older state files without an
    ID leave the remote key and PEM untouched. Cleanup removes the local PEM
    only when its contents match the SHA-256 digest saved during setup.
-   If cleanup fails, check which
-   resources remain before retrying because earlier deletions may have succeeded.
+   If cleanup stops, check which resources remain before retrying.
 
 [AWS flow log delivery permissions](https://docs.aws.amazon.com/vpc/latest/userguide/flow-logs-s3-permissions.html)
 and [Athena Parquet table reference](https://docs.aws.amazon.com/athena/latest/ug/vpc-flow-logs-parquet.html)
