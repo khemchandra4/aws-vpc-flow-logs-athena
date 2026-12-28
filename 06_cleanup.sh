@@ -1,6 +1,7 @@
 #!/bin/bash
 set -euo pipefail
 source ./00_config.sh
+unset LAB_KEY_ID LAB_KEY_NAME
 source ./.lab_state
 if [[ $ACCOUNT_ID != "$LAB_ACCOUNT" || $REGION != "$LAB_REGION" ]]; then
   echo "The active account or region differs from the saved lab." >&2
@@ -24,10 +25,19 @@ if [[ -n ${SG_ID:-} ]]; then
   aws ec2 delete-security-group --group-id "$SG_ID"
 fi
 
-if [[ -n ${KEY_NAME:-} ]]; then
-  echo "=== Deleting key pair ==="
-  aws ec2 delete-key-pair --key-name "$KEY_NAME" || true
+if [[ -n ${LAB_KEY_ID:-} ]]; then
+  if [[ ! $LAB_KEY_ID =~ ^key-[0-9a-f]+$ || ${LAB_KEY_NAME:-} != "$KEY_NAME" ]]; then
+    echo "Key metadata mismatch. Check EC2 and the saved state." >&2
+    exit 1
+  fi
+  echo "=== Deleting lab key pair ==="
+  if ! aws ec2 delete-key-pair --key-pair-id "$LAB_KEY_ID"; then
+    echo "Key deletion failed. Saved state and local key retained." >&2
+    exit 1
+  fi
   rm -f -- "${KEY_NAME}.pem"
+else
+  echo "No saved key ID. Check EC2 and local keys separately." >&2
 fi
 
 if [[ -n ${IGW_ID:-} && -n ${VPC_ID:-} ]]; then
